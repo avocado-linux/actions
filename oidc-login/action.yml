@@ -50,11 +50,11 @@ runs:
           -H 'content-type: application/json' \
           -d "$(jq -nc --arg t "$idtoken" --arg o "$ORGANIZATION" '{token: $t, organization_id: $o}')")"
         if [ "$status" != 200 ]; then
-          msg="$(jq -r '.message // empty' "$body" 2>/dev/null)"
+          msg="$(jq -r '.message // empty' "$body" 2>/dev/null || true)"
           echo "::error::connect refused the exchange (HTTP ${status}): ${msg:-no message}. An org admin creates the CI trust with POST /api/orgs/<org>/ci-trusts." >&2
           exit 1
         fi
-        token="$(jq -r '.data.token' "$body")"
+        token="$(jq -r '.data.token' "$body" || true)"
         if [ -z "$token" ] || [ "$token" = "null" ]; then
           echo "::error::connect answered 200 without a token" >&2
           exit 1
